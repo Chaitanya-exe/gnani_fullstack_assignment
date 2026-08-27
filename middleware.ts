@@ -23,12 +23,20 @@ export async function middleware(request: NextRequest) {
     }
   )
 
-
   const { data: { user } } = await supabase.auth.getUser()
+  const path = request.nextUrl.pathname
 
+  if (!user) {
+    if (path.startsWith('/api/auth')) {
+      return response; 
+    }
+    if (path.startsWith('/api/')) {
 
-  if (!user && !request.nextUrl.pathname.startsWith('/login') && !request.nextUrl.pathname.startsWith('/signup') && !request.nextUrl.pathname.startsWith('/api/auth')) {
-    return NextResponse.redirect(new URL('/login', request.url))
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+    if (!path.startsWith('/login') && !path.startsWith('/signup')) {
+      return NextResponse.redirect(new URL('/login', request.url));
+    }
   }
 
   return response

@@ -83,7 +83,7 @@ export default function Signup() {
   };
 
   return (
-    <main className="flex min-h-dvh w-full items-center justify-center px-6 py-10">
+    <main className="bg-gradient-env--subtle bg-vignette flex min-h-dvh w-full items-center justify-center px-6 py-10">
       <div className="w-full max-w-md">
         {/* Branding */}
         <div className="mb-8 text-center">

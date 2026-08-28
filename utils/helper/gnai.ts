@@ -62,6 +62,9 @@ export async function getBatchJobStatus(jobId: string): Promise<
 
   if (data.status === "COMPLETED") {
     const filesRes = await fetch(`${BASE_URL}/stt/v3/batch/jobs/${jobId}/files?status=COMPLETED`, options);
+    if (res.status === 429) {
+      return { status: "processing" };
+    }
     if (!filesRes.ok) throw new Error(`GNAI files fetch failed: ${filesRes.status} ${await filesRes.text()}`);
     const info = await filesRes.json();
 

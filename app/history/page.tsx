@@ -23,7 +23,7 @@ export default function History() {
   }, []);
 
   return (
-    <main className="mx-auto max-w-2xl px-6 py-10">
+    <main className="bg-gradient-env--subtle bg-vignette mx-auto max-w-2xl px-6 py-10">
       <h1 className="mb-6 text-2xl font-semibold text-white">Transcription history</h1>
 
       {loading && <p className="text-zinc-400">Loading…</p>}

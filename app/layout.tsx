@@ -33,8 +33,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       ` }}
         />
       </head>
-      <body className="min-h-full bg-zinc-950 text-zinc-100">
-        {children}
+      <body className="min-h-full text-zinc-800">
+        <div className="" aria-hidden="true">
+          {children}
+        </div>
       </body>
     </html>
   );

@@ -17,8 +17,8 @@ function fmtSize(bytes: number): string {
   return `${(bytes / 1024 / 1024).toFixed(2)} MB`;
 }
 
-const POLL_INTERVAL_MS = 10_000; // GNAI docs: poll every >=10s
-const MAX_POLL_MS = 5 * 60 * 1000; // give up after 5 minutes
+const POLL_INTERVAL_MS = 12_000; 
+const MAX_POLL_MS = 3 * 60 * 1000; 
 
 function AudioFileInput({ accept }: AudioFileInputProps) {
   const [file, setFile] = useState<File | null>(null);
@@ -59,28 +59,25 @@ function AudioFileInput({ accept }: AudioFileInputProps) {
 
   const pollJob = async (id: string) => {
     const start = Date.now();
+    let consecutiveErrors = 0;
     while (Date.now() - start < MAX_POLL_MS) {
-      const res = await fetch(`/api/transcriptions/${id}`);
-      const row = await res.json();
+      try {
+        const res = await fetch(`/api/transcriptions/${id}`);
+        const row = await res.json();
+        consecutiveErrors = 0;
 
-      if (!res.ok) {
-        setJobState("failed");
-        setErrorMsg(row.error ?? "Something went wrong.");
-        return;
+        if (!res.ok) { setJobState("failed"); setErrorMsg(row.error ?? "Something went wrong."); return; }
+        if (row.status === "completed") { setJobState("completed"); setTranscript(row.transcript_text); return; }
+        if (row.status === "failed") { setJobState("failed"); setErrorMsg(row.error_message ?? "Transcription failed."); return; }
+      } catch (err) {
+        consecutiveErrors++;
+        if (consecutiveErrors >= 3) {
+          setJobState("failed");
+          setErrorMsg("Lost connection while checking status.");
+          return;
+        }
+        // transient network/timeout blip — just retry on the next loop
       }
-
-      if (row.status === "completed") {
-        setJobState("completed");
-        setTranscript(row.transcript_text);
-        return;
-      }
-
-      if (row.status === "failed") {
-        setJobState("failed");
-        setErrorMsg(row.error_message ?? "Transcription failed.");
-        return;
-      }
-
       await new Promise((r) => setTimeout(r, POLL_INTERVAL_MS));
     }
     setJobState("failed");
@@ -126,7 +123,7 @@ function AudioFileInput({ accept }: AudioFileInputProps) {
         onDragLeave={() => (dragCounter.current -= 1)}
         onDrop={onDrop}
         className={[
-          "flex flex-col items-center justify-center rounded-2xl border-2 border-dashed bg-zinc-900 px-6 py-10 transition-colors",
+          "flex flex-col items-center justify-center rounded-2xl border-2 bg-zinc-900 px-6 py-10 transition-colors w-full",
           dragging ? "border-violet-400 bg-violet-500/10" : "border-zinc-700 hover:border-zinc-500",
         ].join(" ")}
       >
